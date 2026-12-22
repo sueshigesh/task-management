@@ -1,0 +1,122 @@
+
+<h2>タスク管理</h2>
+
+<button type="button" (click)="openForm()">
+  新規登録
+</button>
+
+@if (showForm) {
+  <h3>タスク登録</h3>
+
+  <form (ngSubmit)="createTask()">
+
+    <div>
+      <label>タスク名：</label>
+      <input
+        type="text"
+        name="taskName"
+        [(ngModel)]="newTask.taskName"
+        required
+        maxlength="100">
+    </div>
+
+    <div>
+      <label>担当者：</label>
+      <input
+        type="text"
+        name="assignee"
+        [(ngModel)]="newTask.assignee"
+        required
+        maxlength="50">
+    </div>
+
+    <div>
+      <label>期限：</label>
+      <input
+        type="date"
+        name="dueDate"
+        [(ngModel)]="newTask.dueDate"
+        required>
+    </div>
+
+    <div>
+      <label>ステータス：</label>
+      <select
+        name="status"
+        [(ngModel)]="newTask.status">
+
+        <option value="NOT_STARTED">未着手</option>
+        <option value="IN_PROGRESS">進行中</option>
+        <option value="COMPLETED">完了</option>
+
+      </select>
+    </div>
+
+    <div>
+      <label>説明：</label>
+      <textarea
+        name="description"
+        [(ngModel)]="newTask.description"
+        maxlength="500">
+      </textarea>
+    </div>
+
+    <button type="submit">登録</button>
+
+    <button type="button" (click)="showForm = false">
+      キャンセル
+    </button>
+
+  </form>
+}
+
+<hr>
+
+<h3>タスク一覧</h3>
+
+<div>
+  <label>タスク名：</label>
+  <input
+    type="text"
+    [(ngModel)]="searchTaskName">
+</div>
+
+<div>
+  <label>ステータス：</label>
+  <select [(ngModel)]="searchStatus">
+    <option value="">すべて</option>
+    <option value="NOT_STARTED">未着手</option>
+    <option value="IN_PROGRESS">進行中</option>
+    <option value="COMPLETED">完了</option>
+  </select>
+</div>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>タスク名</th>
+      <th>担当者</th>
+      <th>期限</th>
+      <th>ステータス</th>
+      <th>説明</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (task of filteredTasks; track task.id) {
+      <tr>
+        <td>{{ task.id }}</td>
+        <td>{{ task.taskName }}</td>
+        <td>{{ task.assignee }}</td>
+        <td>{{ task.dueDate }}</td>
+        <td>{{ getStatusName(task.status) }}</td>
+        <td>{{ task.description }}</td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="6">該当するタスクはありません。</td>
+      </tr>
+    }
+  </tbody>
+</table>
