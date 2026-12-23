@@ -48,3 +48,6 @@ frontend/dist/
 .project
 .classpath
 node_modules
+
+# Angular cache
+.angular/

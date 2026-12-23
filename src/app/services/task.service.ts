@@ -33,4 +33,10 @@ export class TaskService {
   createTask(task: TaskRequest): Observable<Task> {
     return this.http.post<Task>(this.apiUrl, task);
   }
+
+  // タスク更新
+  updateTask(id: number, task: Omit<Task, 'id'>): Observable<Task> {
+    return this.http.put<Task>(`${this.apiUrl}/${id}`, task);
+  }
+
 }
