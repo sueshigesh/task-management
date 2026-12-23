@@ -9,6 +9,8 @@ import org.springframework.stereotype.Service;
 import task_management.entity.Task;
 import task_management.repository.TaskRepository;
 
+import task_management.exception.ResourceNotFoundException;
+
 @Service
 public class TaskService {
 
@@ -39,7 +41,7 @@ public class TaskService {
     public Task updateTask(Long id, Task updateTask) {
 
         Task task = taskRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("タスクが見つかりません。"));
+            .orElseThrow(() -> new ResourceNotFoundException("タスクが見つかりません。"));
 
         task.setTaskName(updateTask.getTaskName());
         task.setAssignee(updateTask.getAssignee());
@@ -49,5 +51,14 @@ public class TaskService {
         task.setUpdatedAt(LocalDateTime.now());
 
         return taskRepository.save(task);
+    }
+
+    // タスク削除
+    public void deleteTask(Long id) {
+
+        if (!taskRepository.existsById(id)) {
+            throw new ResourceNotFoundException("タスクが見つかりません。");
+        }
+        taskRepository.deleteById(id);
     }
 }

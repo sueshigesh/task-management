@@ -1,128 +1,205 @@
 
-<h2>タスク管理</h2>
+<div class="page">
 
-<button type="button" (click)="openForm()">
-  新規登録
-</button>
-
-@if (showForm) {
-  <h3>タスク登録</h3>
-
-  <form (ngSubmit)="saveTask()">
-
+  <header class="header">
     <div>
-      <label>タスク名：</label>
-      <input
-        type="text"
-        name="taskName"
-        [(ngModel)]="newTask.taskName"
-        required
-        maxlength="100">
+      <h1>タスク管理システム</h1>
+      <p>タスクの登録・確認・管理を行います。</p>
     </div>
 
-    <div>
-      <label>担当者：</label>
-      <input
-        type="text"
-        name="assignee"
-        [(ngModel)]="newTask.assignee"
-        required
-        maxlength="50">
-    </div>
-
-    <div>
-      <label>期限：</label>
-      <input
-        type="date"
-        name="dueDate"
-        [(ngModel)]="newTask.dueDate"
-        required>
-    </div>
-
-    <div>
-      <label>ステータス：</label>
-      <select
-        name="status"
-        [(ngModel)]="newTask.status">
-
-        <option value="NOT_STARTED">未着手</option>
-        <option value="IN_PROGRESS">進行中</option>
-        <option value="COMPLETED">完了</option>
-
-      </select>
-    </div>
-
-    <div>
-      <label>説明：</label>
-      <textarea
-        name="description"
-        [(ngModel)]="newTask.description"
-        maxlength="500">
-      </textarea>
-    </div>
-
-    <button type="submit">登録</button>
-
-    <button type="button" (click)="showForm = false">
-      キャンセル
+    <button class="primary-button" (click)="openForm()">
+      ＋ 新規登録
     </button>
+  </header>
 
-  </form>
-}
+  @if (errorMessage) {
+    <div class="error-box">
+      <strong>{{ errorMessage }}</strong>
+      @for (detail of errorDetails; track $index) {
+        <p>{{ detail }}</p>
+      }
+    </div>
+  }
 
-<hr>
+  @if (showForm) {
+    <section class="form-card">
+      <h2>{{ formTitle }}</h2>
 
-<h3>タスク一覧</h3>
+      <form #taskForm="ngForm" (ngSubmit)="saveTask()">
 
-<div>
-  <label>タスク名：</label>
-  <input
-    type="text"
-    [(ngModel)]="searchTaskName">
-</div>
+        <div class="form-grid">
 
-<div>
-  <label>ステータス：</label>
-  <select [(ngModel)]="searchStatus">
-    <option value="">すべて</option>
-    <option value="NOT_STARTED">未着手</option>
-    <option value="IN_PROGRESS">進行中</option>
-    <option value="COMPLETED">完了</option>
-  </select>
-</div>
+          <div class="form-group">
+            <label>タスク名 *</label>
+            <input
+              type="text"
+              name="taskName"
+              [(ngModel)]="newTask.taskName"
+              required
+              maxlength="100"
+              #taskName="ngModel">
 
-<table border="1">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>タスク名</th>
-      <th>担当者</th>
-      <th>期限</th>
-      <th>ステータス</th>
-      <th>説明</th>
-      <th>操作</th>
-    </tr>
-  </thead>
+            @if (taskName.invalid && taskName.touched) {
+              <small class="error">タスク名は必須です。</small>
+            }
+          </div>
 
-  <tbody>
-    @for (task of filteredTasks; track task.id) {
-      <tr>
-        <td>{{ task.id }}</td>
-        <td>{{ task.taskName }}</td>
-        <td>{{ task.assignee }}</td>
-        <td>{{ task.dueDate }}</td>
-        <td>{{ getStatusName(task.status) }}</td>
-        <td>{{ task.description }}</td>
-        <td>
-          <button type="button" (click)="editTask(task)">
-            編集
+          <div class="form-group">
+            <label>担当者 *</label>
+            <input
+              type="text"
+              name="assignee"
+              [(ngModel)]="newTask.assignee"
+              required
+              maxlength="50"
+              #assignee="ngModel">
+
+            @if (assignee.invalid && assignee.touched) {
+              <small class="error">担当者は必須です。</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>期限 *</label>
+            <input
+              type="date"
+              name="dueDate"
+              [(ngModel)]="newTask.dueDate"
+              required
+              #dueDate="ngModel">
+
+            @if (dueDate.invalid && dueDate.touched) {
+              <small class="error">期限は必須です。</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>ステータス *</label>
+            <select name="status" [(ngModel)]="newTask.status">
+              <option value="NOT_STARTED">未着手</option>
+              <option value="IN_PROGRESS">進行中</option>
+              <option value="COMPLETED">完了</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label>説明</label>
+            <textarea
+              name="description"
+              [(ngModel)]="newTask.description"
+              maxlength="500">
+            </textarea>
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="closeForm()">
+            キャンセル
           </button>
-        </td>
-      </tr>
-    } @empty {
-      <tr>
-        <td colspan="7">該当するタスクはありません。</td>
-      </tr>
-    }
-  </tbody>
-</table>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="taskForm.invalid">
+            {{ editingTaskId !== null ? '更新する' : '登録する' }}
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <section class="list-card">
+
+    <h2>タスク一覧</h2>
+
+    <div class="search-area">
+
+      <div class="form-group">
+        <label>タスク名</label>
+        <input
+          type="text"
+          [(ngModel)]="searchTaskName"
+          placeholder="タスク名で検索">
+      </div>
+
+      <div class="form-group">
+        <label>ステータス</label>
+        <select [(ngModel)]="searchStatus">
+          <option value="">すべて</option>
+          <option value="NOT_STARTED">未着手</option>
+          <option value="IN_PROGRESS">進行中</option>
+          <option value="COMPLETED">完了</option>
+        </select>
+      </div>
+
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>タスク名</th>
+            <th>担当者</th>
+            <th>期限</th>
+            <th>ステータス</th>
+            <th>説明</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (task of filteredTasks; track task.id) {
+            <tr>
+              <td>{{ task.id }}</td>
+              <td>{{ task.taskName }}</td>
+              <td>{{ task.assignee }}</td>
+              <td>{{ task.dueDate }}</td>
+
+              <td>
+                <span
+                  class="status"
+                  [class.not-started]="task.status === 'NOT_STARTED'"
+                  [class.in-progress]="task.status === 'IN_PROGRESS'"
+                  [class.completed]="task.status === 'COMPLETED'">
+                  {{ getStatusName(task.status) }}
+                </span>
+              </td>
+
+              <td>{{ task.description }}</td>
+
+              <td class="actions">
+                <button
+                  type="button"
+                  class="edit-button"
+                  (click)="editTask(task)">
+                  編集
+                </button>
+
+                <button
+                  type="button"
+                  class="delete-button"
+                  (click)="deleteTask(task)">
+                  削除
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">
+                該当するタスクはありません。
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+</div>

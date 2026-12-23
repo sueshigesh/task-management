@@ -12,6 +12,14 @@ export interface Task {
   description?: string;
 }
 
+export interface ApiError {
+  timestamp: string;
+  status: number;
+  error: string;
+  message: string;
+  details: string[];
+}
+
 // 新規登録用の型
 export type TaskRequest = Omit<Task, 'id'>;
 
@@ -39,4 +47,8 @@ export class TaskService {
     return this.http.put<Task>(`${this.apiUrl}/${id}`, task);
   }
 
+  // タスク削除
+  deleteTask(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
 }

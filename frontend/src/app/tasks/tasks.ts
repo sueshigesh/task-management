@@ -1,7 +1,8 @@
 
 import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Task, TaskService } from '../services/task.service';
+import { Task, TaskService, ApiError } from '../services/task.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-tasks',
@@ -25,6 +26,12 @@ export class Tasks implements OnInit {
 
   // 登録フォームの表示・非表示
   showForm = false;
+
+  // エラーメッセージ
+  errorMessage = '';
+
+  // 詳細エラーメッセージ
+  errorDetails: string[] = [];
 
   // 新規登録データ
   newTask: Omit<Task, 'id'> = {
@@ -130,9 +137,8 @@ export class Tasks implements OnInit {
           this.loadTasks();
           this.closeForm();
         },
-        error: (error) => {
-          console.error('タスク更新エラー:', error);
-          alert('タスクの更新に失敗しました。');
+        error: (error: HttpErrorResponse) => {
+          this.handleError(error);
         }
       });
     } else {
@@ -143,12 +149,32 @@ export class Tasks implements OnInit {
           this.loadTasks();
           this.closeForm();
         },
-        error: (error) => {
-          console.error('タスク登録エラー:', error);
-          alert('タスクの登録に失敗しました。');
+        error: (error: HttpErrorResponse) => {
+          this.handleError(error);
         }
       }); 
     }
+  }
+
+  // タスク削除
+  deleteTask(task: Task): void {
+
+    const result = confirm(`「${task.taskName}」を削除しますか？`);
+    
+    // キャンセルされた場合
+    if (!result) {
+      return;
+    }
+
+    this.taskService.deleteTask(task.id).subscribe({
+      next: () => {
+        alert('タスクを削除しました。');
+        this.loadTasks();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.handleError(error);
+      }
+    });
   }
 
   // フォームを閉じる
@@ -157,4 +183,29 @@ export class Tasks implements OnInit {
     this.editingTaskId = null;
   }
 
+  // エラー処理
+  handleError(error: HttpErrorResponse): void {
+
+    this.errorMessage = '';
+    this.errorDetails = [];
+
+    if (error.error && typeof error.error === 'object') {
+
+      const apiError = error.error as ApiError;
+
+      this.errorMessage = apiError.message || 'エラーが発生しました。';
+      this.errorDetails = apiError.details || [];
+
+    } else if (error.status === 0) {
+
+      this.errorMessage =
+        'サーバーに接続できません。Spring Bootの起動状態を確認してください。';
+
+    } else {
+
+      this.errorMessage = 'システムエラーが発生しました。';
+    }
+
+    console.error('APIエラー:', error);
+  }
 }
