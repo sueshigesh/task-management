@@ -47,3 +47,7 @@ frontend/dist/
 .settings/
 .project
 .classpath
+node_modules
+
+# Angular cache
+.angular/
